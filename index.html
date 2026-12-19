@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="2026-12-19.4"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0f1a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Глубина">
+<html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="2026-12-20.1"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0f1a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Глубина">
 <title>Глубина — игра Дениса</title><style>.chibi{display:block;width:100%;height:auto;overflow:visible}
 .chibi.face{width:40px;height:40px;overflow:hidden}
 .chibi .bob{animation:chbob 2.6s ease-in-out infinite;transform-origin:60px 190px}
@@ -177,9 +177,26 @@ details summary{cursor:pointer;color:var(--gold2)}
 .pr-push.in{transform:translate(-50%,0)}
 .pr-push-t{font-size:16px;line-height:1.35}.pr-push-s{font-size:13px;color:#c9d4ea;margin-top:4px}
 .pr-push .pr-chip{color:#fff}
+.pr-int{background:linear-gradient(160deg,#3a0f22cc,#1c0d1acc)!important;border-color:#ff5a8a55!important}
+.pr-heart{display:flex;flex-direction:column;align-items:center;margin:4px 0 10px}
+.pr-heart svg{width:118px;animation:prbeat calc(1.7s - .7s*var(--lv)) ease-in-out infinite;filter:drop-shadow(0 0 calc(4px + 26px*var(--lv)) #ff4d7a) brightness(calc(.75 + .45*var(--lv)));opacity:calc(.55 + .45*var(--lv))}
+.pr-heart small{color:#ffb3c7;font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-top:2px}
+.pr-heart.burst svg{animation:prburst .9s ease-out,prbeat 1s ease-in-out .9s infinite}
+@keyframes prbeat{0%,100%{transform:scale(1)}14%{transform:scale(1.13)}28%{transform:scale(1)}42%{transform:scale(1.08)}56%{transform:scale(1)}}
+@keyframes prburst{0%{transform:scale(1);filter:drop-shadow(0 0 10px #ff4d7a)}35%{transform:scale(1.35);filter:drop-shadow(0 0 40px #ff9db8) brightness(1.4)}100%{transform:scale(1)}}
+.pr-int-row{display:block;width:100%;text-align:left;background:#ffffff0d;border:1px solid #ff5a8a44;border-radius:14px;padding:10px 12px;margin:6px 0;color:inherit;font:inherit;cursor:pointer}
+.pr-int-row b{display:block;font-size:15px}.pr-int-row span{display:block;font-size:12.5px;color:#f3c6d4;margin-top:2px}
+.pr-int-row:active{transform:scale(.98)}
+.pr-wish{display:flex;align-items:center;gap:8px;background:#ffffff0d;border-radius:12px;padding:8px 10px;margin:6px 0;font-size:14px}.pr-wish span{flex:1}.pr-wish.me{opacity:.7}
+.pr-flw{background:linear-gradient(135deg,#3a1f2e,#2a1f3a);border:1px solid #ff9db8;border-radius:16px;padding:12px 14px;margin:0 0 12px}
+.vtabs{display:flex;gap:6px;background:#121a2b;border:1px solid var(--line);border-radius:14px;padding:4px;margin:0 0 12px}
+.vtabs button{flex:1;border:0;background:none;color:var(--mute);border-radius:10px;padding:9px;font-weight:700;position:relative}
+.vtabs button.on{background:#2a2034;color:var(--gold2)}
+.vtabs .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff5a8a;vertical-align:middle;margin-left:4px;box-shadow:0 0 8px #ff5a8a}
+#usv[hidden],#house[hidden],#panel[hidden]{display:none}
 </style></head><body>
 <div id="intro" hidden><div class="q" id="qbox"></div></div>
-<main id="app"><div class="hud" id="hud"></div><div class="house" id="house"></div><section class="panel" id="panel"></section><div class="foot">Глубина · личная игра Дениса</div></main>
+<main id="app"><div class="hud" id="hud"></div><div class="vtabs" id="vtabs"></div><div class="house" id="house"></div><section class="panel" id="panel"></section><section id="usv" hidden></section><div class="foot">Глубина · личная игра Дениса</div></main>
 <div class="ov" id="modal" role="dialog" aria-modal="true"><div class="box" id="mbox"></div></div><div id="toast" role="status" aria-live="polite"></div>
 <script>
 const OUT={pink:{n:'Розовое платье миди',c:0,t:'dress',c1:'#f2a7c3',c2:'#e48fb0',shoes:'#ffffff'},turtle:{n:'Чёрная водолазка и бежевые брюки',c:0,t:'shirt',c1:'#1c1a20',c2:'#e3d5c3',sleeve:1,turtle:1,wide:1,shoes:'#1c1a20'},knit:{n:'Коричневая водолазка и джинсы',c:40,t:'shirt',c1:'#7a5f50',c2:'#2c2c34',sleeve:1,turtle:1},polka:{n:'Чёрный топ и юбка в горошек',c:60,t:'polka',c1:'#1d1a22',c2:'#f6efe6'},cozy:{n:'Уютный свитер',c:40,t:'shirt',c1:'#c4a7ff',c2:'#5a6a9a'},queen:{n:'Платье Червонной Королевы',c:200,t:'dress',c1:'#d6264f',c2:'#ffffff',hearts:1},ballet:{n:'Балетная пачка',c:150,t:'tutu',c1:'#fff3f8',c2:'#f6d3e3'},skate:{n:'Костюм для коньков',c:150,t:'dress',c1:'#5fc7d6',c2:'#e9fbff'},evening:{n:'Вечернее платье для Нью-Йорка',c:250,t:'dress',c1:'#1c1726',c2:'#c8b46b',long:1}};
@@ -309,7 +326,7 @@ const ALI={name:'Алиса',hair:'#4a2c20',tips:'#8a5a3c',style:'long',eyes:'#7
 let ZZ=1;function fitZ(){const w=innerWidth,h=innerHeight;let z=w>=760?Math.min(w/620,h/560,1.7):1;if(z<1.12)z=1;ZZ=Math.round(z*100)/100;document.documentElement.style.setProperty('--z',ZZ)}fitZ();addEventListener('resize',fitZ);
 /* ---------- state ---------- */
 const KEY='deep-denis-v1';
-const DEF=()=>({v:1,onb:0,name:'Денис',dream:'',dreamSteps:[],goals:[],habits:[],tasks:{},projects:[],log:{},xp:0,coins:0,rel:94,relLog:{},son:{n:0,last:''},pages:{},scriptName:'',pageGoal:120,gym:{},gymGoal:3,course:{},rhythm:'',dates:[],rest:[],floor:0,music:1,ts:0});
+const DEF=()=>({v:1,onb:0,name:'Денис',dream:'',dreamSteps:[],goals:[],habits:[],tasks:{},projects:[],log:{},xp:0,coins:0,rel:94,relLog:{},son:{n:0,last:''},pages:{},scriptName:'',pageGoal:120,gym:{},gymGoal:3,course:{},rhythm:'',dates:[],rest:[],floor:0,music:1,ts:0,view:'home',flowersNext:'2026-12-27',flowRemind:''});
 let D=DEF();
 try{const r=localStorage.getItem(KEY);if(r)D=Object.assign(DEF(),JSON.parse(r))}catch(e){}
 let DB=null,UID=null;
@@ -413,9 +430,9 @@ function panel0(){const t=today(),tk=D.tasks[t]||(D.tasks[t]=[]),L=D.log[t]||{},
    ${L.totem?`<div class="row"><span class="t">${esc(['','Пусто','Так себе','Нормально','Хорошо','Огонь'][L.mood]||'')}${L.note?` — <i>${esc(L.note)}</i>`:''}</span><button class="btn ghost sm" data-totem="1">Изменить</button></div>`:`<div class="add"><button class="btn" data-totem="1" style="flex:1">Хлопнуть и проверить день</button></div>`}</div>`;
   h+=`<div class="card"><h3><span style="width:34px;display:inline-block">${chibi(ALI,{mood:'happy',wear:{t:'dress',c1:'#f2a7c3',c2:'#e48fb0',shoes:'#ffffff'}}).replace('class="chibi ','class="chibi face ')}</span>Алиса<span class="k">${relWord(rel)}</span></h3>
    <div class="bar" style="margin:4px 0 8px"><i style="width:${rel}%"></i></div><div class="hint">Отношения ${rel}% · до её дня рождения ${bd} ${bd%10===1&&bd%100!==11?'день':bd%10>=2&&bd%10<=4&&(bd%100<10||bd%100>=20)?'дня':'дней'}</div>
-   <div class="hint" style="margin-top:8px">Обнять, свидание, комплимент — в блоке «Мы» ниже: баллы придут, когда Алиса подтвердит.</div>
+   <div class="hint" style="margin-top:8px">Обнять, цветы, свидание — во вкладке «Мы»: баллы придут, когда Алиса подтвердит.</div>
    ${D.dates.length?`<div class="hint" style="margin-top:10px">Идея на свидание: <b style="color:var(--ink)">${esc(D.dates[new Date().getDate()%D.dates.length])}</b></div>`:''}</div>`;
-  h+=`<div id="pairbox">${pairCard()}</div>`;
+  h+=`<div class="card"><h3>Мы с Алисой</h3><div class="hint">Романтика, интимная жизнь, сообщения и общие планы — во вкладке «Мы».</div><div class="add"><button class="btn" data-view="us">Открыть «Мы»</button></div></div>`;
   return h}
 function panel1(){const t=today();let h=`<div class="ptitle"><h2 class="serif">Сон</h2><span>за каждой дверью — привычка</span></div><div class="card"><h3>Привычки<span class="k">последние 7 дней</span></h3>`;
   if(!D.habits.length)h+='<div class="hint">Пока нет дверей. Добавь привычку — появится дверь в коридоре.</div>';
@@ -441,7 +458,13 @@ function panel3(){const ds=D.dreamSteps,d=ds.filter(s=>s.done).length;let h=`<di
 function renderPanel(){$('panel').innerHTML=[panel0,panel1,panel2,panel3][D.floor||0]()}
 function renderHud(){const I=lvlInfo(),st=(()=>{let n=0;for(let i=0;i<500;i++){const k=daysAgo(i),L=D.log[k],tk=D.tasks[k];if((L&&L.totem)||(tk&&tk.some(x=>x.done)))n++;else if(i)break}return n})();
   $('hud').innerHTML=`<div class="lvl" style="--p:${Math.round(I.x/I.n*100)}"><b>${I.l+1}</b></div><div class="who"><small>${esc(RANKS[Math.min(I.l,RANKS.length-1)])}</small><strong>${esc(D.name)}</strong></div><span class="pill">✦ ${D.coins}</span><span class="pill">${st} дн.</span><button class="ib" data-set="1" aria-label="Настройки">${ICON.gear}</button>`}
-function render(){if(!D.onb){$('intro').hidden=false;qStep(0);return}$('intro').hidden=true;renderHud();$('house').innerHTML=houseSVG();renderPanel()}
+function flwDue(){return today()>=(D.flowersNext||'2026-12-27')}
+function renderTabs(){$('vtabs').innerHTML=`<button class="${D.view!=='us'?'on':''}" data-view="home">Дом</button><button class="${D.view==='us'?'on':''}" data-view="us">Мы ❤${(PAIR.acts||[]).some(a=>a.who!=='denis'&&a.status==='pending')||flwDue()?' <i class="dot"></i>':''}</button>`}
+function renderUs(){const el=$('usv');if(!el||D.view!=='us')return;if(document.activeElement&&el.contains(document.activeElement)&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
+  el.innerHTML=(flwDue()?`<div class="pr-flw"><b>🌷 Пора порадовать Алису цветами</b><div class="hint" style="margin:4px 0 8px">Раз в пару недель — маленький жест, который она очень ждёт.</div><div class="add"><button class="btn" data-pr="act" data-k="flowers">Подарил цветы</button><button class="btn ghost" data-flw="later">Напомнить завтра</button></div></div>`:'')+pairCard()}
+function render(){if(!D.onb){$('intro').hidden=false;qStep(0);return}$('intro').hidden=true;renderHud();renderTabs();const us=D.view==='us';$('house').hidden=us;$('panel').hidden=us;$('usv').hidden=!us;
+  if(us)renderUs();else{$('house').innerHTML=houseSVG();renderPanel()}
+  if(flwDue()&&D.flowRemind!==today()){D.flowRemind=today();save();setTimeout(()=>toast('🌷 Пора купить Алисе цветы','Отметь во вкладке «Мы»'),1500)}}
 /* ---------- questionnaire ---------- */
 const Q={i:0,a:{}};
 function qStep(i){Q.i=i;const N=7,st=`<div class="steps">${Array.from({length:N},(_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div>`,a=Q.a;let h='';
@@ -479,17 +502,18 @@ async function pairSync(){if(!PAIR.cfg||PAIR.busy)return;PAIR.busy=true;const R=
     PAIR.acts.filter(a=>a.who===PAIR.me&&a.status==='ok').forEach(prCredit);setTimeout(prPush,50);PAIR.err='';PAIR.ok=Date.now()}
   catch(e){PAIR.err=e&&e.message&&!/fetch|network|Load failed/i.test(e.message)?e.message:'Нет связи с сервером'}
   PAIR.busy=false;try{PAIR.onUpdate()}catch(e){}}
-const PRK={heart:'❤ сердечко',miss:'скучаю',proud:'горжусь тобой',hug:'обнимаю',msg:'сообщение'};
+const PRK={heart:'❤ сердечко',miss:'скучаю',proud:'горжусь тобой',hug:'обнимаю',msg:'сообщение',wish:'хочется',yes:'❤ да, хочу'};
 const prKind=k=>PRK[k]||k;
-const PACT={hug:['Обнять','обнимает тебя',10],date:['Свидание','зовёт тебя на свидание',25],time:['Время вместе','отмечает, что вы провели время вместе',15],walk:['Прогулка','отмечает вашу прогулку',15],call:['Созвон','отмечает ваш созвон',10],comp:['Комплимент','делает тебе комплимент',8],help:['Помощь с делом','отмечает помощь тебе с делом',15]};
+const PACT={hug:['Обнять','обнимает тебя',10,'r'],flowers:['Цветы','дарит тебе цветы',20,'r'],date:['Свидание','зовёт тебя на свидание',25,'r'],romdate:['Романтическое свидание','устраивает вам романтическое свидание',35,'r'],time:['Время вместе','отмечает, что вы провели время вместе',15,'r'],walk:['Прогулка','отмечает вашу прогулку',15,'r'],comp:['Комплимент','делает тебе комплимент',8,'r'],help:['Помощь с делом','отмечает помощь тебе с делом',15,'r'],
+ massage:['Вечер массажа','устраивает тебе вечер массажа при свечах и музыке',30,'i','При свечах и музыке — с продолжением по желанию'],massage2:['Просто массаж','делает тебе массаж',15,'i','Без продолжения, просто чтобы расслабиться'],igame:['Наша игра','зовёт сыграть в вашу интимную игру',25,'i','Сыграть в нашу интимную игру'],kiss:['Поцелуи','целует тебя нежно и страстно',12,'i','Нежно и страстно: сначала шея, потом губы, потом ушко'],caress:['Ласка и слова','гладит тебя и говорит, чего {ему|ей} хочется',20,'i','С чувством гладить и шептать, чего хочется и что чувствуешь']};
 const prSet=k=>{try{return new Set(JSON.parse(localStorage.getItem(k)||'[]'))}catch(e){return new Set()}},prPut=(k,S)=>{try{localStorage.setItem(k,JSON.stringify([...S].slice(-300)))}catch(e){}};
-function prCredit(a){const C=prSet('pair-cred');if(C.has(a.id))return;C.add(a.id);prPut('pair-cred',C);try{PAIR.onCredit&&PAIR.onCredit(a)}catch(e){}}
+function prCredit(a){const C=prSet('pair-cred');if(C.has(a.id))return;C.add(a.id);prPut('pair-cred',C);if((PACT[a.act]||[])[3]==='i')setTimeout(()=>document.querySelectorAll('.pr-heart').forEach(x=>{x.classList.remove('burst');void x.offsetWidth;x.classList.add('burst')}),300);try{PAIR.onCredit&&PAIR.onCredit(a)}catch(e){}}
 PAIR.dis=new Set();
 function prDing(){try{const A=window.__prAC=window.__prAC||new(window.AudioContext||window.webkitAudioContext)();if(A.state==='suspended')A.resume();[[784,0],[1175,.12]].forEach(([fq,t])=>{const o=A.createOscillator(),g=A.createGain(),s=A.currentTime+t;o.type='sine';o.frequency.value=fq;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.07,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+.6);o.connect(g).connect(A.destination);o.start(s);o.stop(s+.65)})}catch(e){}}
 function prPush(){const inc=(PAIR.acts||[]).filter(a=>a.who!==PAIR.me&&a.status==='pending'&&!PAIR.dis.has(a.id));let el=document.getElementById('pr-push');if(!inc.length){if(el){el.classList.remove('in');setTimeout(()=>el.remove(),300)}return}
   const a=inc[0],P=PACT[a.act]||[a.act,a.act,10],nm=(PAIR.partner&&PAIR.partner.data&&PAIR.partner.data.name)||PAIR.pn;if(el&&el.dataset.id===a.id)return;
   if(!el){el=document.createElement('div');el.id='pr-push';el.className='pr-push';el.setAttribute('role','alertdialog');document.body.appendChild(el)}el.dataset.id=a.id;
-  el.innerHTML=`<div class="pr-push-t">💌 <b>${prEsc(nm)}</b> ${prEsc(P[1])}</div><div class="pr-push-s">Подтверди — и вы оба получите +${P[2]} XP</div><div class="pr-row"><button class="pr-btn" data-pr="ans" data-id="${prEsc(a.id)}" data-ok="1">Подтвердить</button><button class="pr-chip" data-pr="ans" data-id="${prEsc(a.id)}" data-ok="0">Не было</button><button class="pr-link" data-pr="later" data-id="${prEsc(a.id)}">позже</button></div>${inc.length>1?`<div class="pr-push-s">и ещё ${inc.length-1} ждут ответа</div>`:''}`;
+  el.innerHTML=`<div class="pr-push-t">💌 <b>${prEsc(nm)}</b> ${prEsc(prPhr(a))}</div><div class="pr-push-s">Подтверди — и вы оба получите +${P[2]} XP</div><div class="pr-row"><button class="pr-btn" data-pr="ans" data-id="${prEsc(a.id)}" data-ok="1">Подтвердить</button><button class="pr-chip" data-pr="ans" data-id="${prEsc(a.id)}" data-ok="0">Не было</button><button class="pr-link" data-pr="later" data-id="${prEsc(a.id)}">позже</button></div>${inc.length>1?`<div class="pr-push-s">и ещё ${inc.length-1} ждут ответа</div>`:''}`;
   el.classList.remove('in');void el.offsetWidth;el.classList.add('in');prDing();try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}}
 async function pairAct(k){if(!PAIR.cfg){PAIR.toast('Сначала подключи связь «Мы»','Тогда '+PAIR.pn+' сможет подтверждать действия');return}if(PAIR.acts.some(a=>a.who===PAIR.me&&a.act===k&&a.status==='pending')){PAIR.toast('Уже ждёт ответа',PACT[k][0]);return}
   try{await sb('pair_acts',{m:'POST',p:'return=minimal',b:{id:Math.random().toString(36).slice(2,12),room:PAIR.cfg.r,who:PAIR.me,act:k,status:'pending'}});PAIR.toast('Отправлено на подтверждение',PACT[k][0]+' — баллы придут, когда '+PAIR.pn+' подтвердит');pairSync()}catch(e){PAIR.toast('Не отправилось',e.message)}}
@@ -500,22 +524,31 @@ async function pairGoal(op,id,v){if(!PAIR.cfg)return;try{if(op==='add')await sb(
   else if(op==='tog'){const g=PAIR.goals.find(x=>x.id===id);if(!g)return;g.done=!g.done;PAIR.onUpdate();await sb('pair_goals?id=eq.'+encodeURIComponent(id),{m:'PATCH',p:'return=minimal',b:{done:g.done,updated_at:new Date().toISOString()}})}
   else if(op==='del')await sb('pair_goals?id=eq.'+encodeURIComponent(id),{m:'DELETE',p:'return=minimal'});pairSync()}catch(e){PAIR.toast('Не получилось',e.message)}}
 function prAgo(iso){const m=Math.round((Date.now()-new Date(iso))/60000);return m<2?'только что':m<60?m+' мин назад':m<1440?Math.round(m/60)+' ч назад':Math.round(m/1440)+' дн назад'}
-function pairCard(){const P=PAIR,pn=P.pn;
-  if(!P.cfg)return `<div class="pr-card"><div class="pr-h"><b>Мы · ${prEsc(pn)}</b></div><div class="pr-hint">Связь с игрой ${pn==='Денис'?'Дениса':'Алисы'} не настроена. Когда подключитесь, будете видеть успехи друг друга, отправлять сердечки и вести общие планы.</div><div class="pr-row"><button class="pr-btn" data-pr="setup">Подключить</button></div></div>`;
-  const p=P.partner,d=p&&p.data||{};let h=`<div class="pr-card"><div class="pr-h"><b>Мы · ${prEsc(d.name||pn)}</b><span>${p?'был'+(pn==='Алиса'?'а':'')+' '+prAgo(p.updated_at):'ещё не заходил'+(pn==='Алиса'?'а':'')}</span></div>`;
+function prPhr(a){const P=PACT[a.act];if(!P)return a.act;const m=a.who==='denis';return P[1].replace(/\{([^|}]*)\|([^}]*)\}/g,(_,x,y)=>m?x:y)}
+function prHeartLv(){const wk=Date.now()-7*864e5;return Math.min(1,(PAIR.acts||[]).filter(a=>a.status==='ok'&&(PACT[a.act]||[])[3]==='i'&&new Date(a.answered_at||a.created_at)>wk).length/5)}
+function pairCard(){const P=PAIR,pn=P.pn,gen=pn==='Денис'?'Дениса':'Алисы',dat=pn==='Денис'?'Денису':'Алисе';
+  if(!P.cfg)return `<div class="pr-card"><div class="pr-h"><b>Мы · ${prEsc(pn)}</b></div><div class="pr-hint">Связь с игрой ${gen} не настроена. Когда подключитесь, будете видеть успехи друг друга, подтверждать действия и вести общие планы.</div><div class="pr-row"><button class="pr-btn" data-pr="setup">Подключить</button></div></div>`;
+  const p=P.partner,d=p&&p.data||{},nm=d.name||pn,acts=P.acts||[];let h=`<div class="pr-card"><div class="pr-h"><b>${prEsc(nm)}</b><span>${p?'был'+(pn==='Алиса'?'а':'')+' '+prAgo(p.updated_at):'ещё не заходил'+(pn==='Алиса'?'а':'')}</span></div>`;
   if(P.err)h+=`<div class="pr-hint pr-err">${prEsc(P.err)}</div>`;
   if(p)h+=`<div class="pr-stats"><div><small>Уровень</small><b>${prEsc(d.lvl||1)}</b></div><div><small>Задачи сегодня</small><b>${d.today?prEsc(d.today[0]+' / '+d.today[1]):'—'}</b></div><div><small>Настроение</small><b>${prEsc(d.mood||'—')}</b></div></div>${d.note?`<div class="pr-hint">«${prEsc(d.note)}»</div>`:''}`;
-  {const inc=P.acts.filter(a=>a.who!==P.me&&a.status==='pending'),mine=P.acts.filter(a=>a.who===P.me&&a.status==='pending'),done=P.acts.filter(a=>a.status==='ok').slice(0,3);
-   h+=`<div class="pr-h" style="margin-top:10px"><b>Вместе</b><span>баллы — после подтверждения</span></div>`;
-   h+=inc.map(a=>`<div class="pr-req"><span><b>${prEsc(d.name||pn)}</b> ${prEsc(PACT[a.act]?.[1]||a.act)}</span><div class="pr-row" style="margin-top:6px"><button class="pr-btn" data-pr="ans" data-id="${prEsc(a.id)}" data-ok="1">Подтвердить</button><button class="pr-link" data-pr="ans" data-id="${prEsc(a.id)}" data-ok="0">Не было</button></div></div>`).join('');
-   h+=mine.map(a=>`<div class="pr-hint">⏳ ${prEsc(PACT[a.act]?.[0]||a.act)} — ждёт ответа ${pn==='Денис'?'Дениса':'Алисы'}</div>`).join('');
-   h+=`<div class="pr-row">${Object.entries(PACT).map(([k,v])=>`<button class="pr-chip" data-pr="act" data-k="${k}">${v[0]}</button>`).join('')}</div>`;
-   if(done.length)h+=`<div class="pr-hint">${done.map(a=>'✓ '+prEsc(PACT[a.act]?.[0]||a.act)+(a.who===P.me?'':' ('+prEsc(d.name||pn)+')')).join(' · ')}</div>`}
-  h+=`<div class="pr-h" style="margin-top:12px"><b>Сообщения</b></div>`;
-  h+=`<div class="pr-row">${['heart','miss','proud','hug'].map(k=>`<button class="pr-chip" data-pr="send" data-k="${k}">${PRK[k]}</button>`).join('')}</div>
-   <form class="pr-add" data-prf="msg"><input name="t" maxlength="200" placeholder="Написать ${prEsc(pn==='Денис'?'Денису':'Алисе')}" autocomplete="off"><button class="pr-btn">→</button></form>`;
-  const ms=P.msgs.slice(0,5);if(ms.length)h+=`<div class="pr-msgs">${ms.map(m=>`<div class="${m.who===P.me?'me':''}"><b>${m.who===P.me?'Ты':prEsc(d.name||pn)}:</b> ${m.kind==='msg'?prEsc(m.text):prEsc(prKind(m.kind))+(m.text?' — '+prEsc(m.text):'')}<small>${prAgo(m.created_at)}</small></div>`).join('')}</div>`;
-  h+=`<div class="pr-h" style="margin-top:12px"><b>Общие планы</b><span>${P.goals.filter(g=>g.done).length}/${P.goals.length}</span></div>${P.goals.map(g=>`<div class="pr-goal${g.done?' done':''}"><button class="pr-ck${g.done?' on':''}" data-pr="gtog" data-id="${prEsc(g.id)}" aria-label="${g.done?'Сделано':'Не сделано'}: ${prEsc(g.t)}"></button><span>${prEsc(g.t)}</span><button class="pr-x" data-pr="gdel" data-id="${prEsc(g.id)}" aria-label="Удалить">×</button></div>`).join('')||'<div class="pr-hint">Например: «Переезд в 2027», «Снять короткометражку», «Новый год в Нью-Йорке».</div>'}
+  const inc=acts.filter(a=>a.who!==P.me&&a.status==='pending'),mine=acts.filter(a=>a.who===P.me&&a.status==='pending');
+  h+=inc.map(a=>`<div class="pr-req"><span><b>${prEsc(nm)}</b> ${prEsc(prPhr(a))}</span><div class="pr-row" style="margin-top:6px"><button class="pr-btn" data-pr="ans" data-id="${prEsc(a.id)}" data-ok="1">Подтвердить</button><button class="pr-link" data-pr="ans" data-id="${prEsc(a.id)}" data-ok="0">Не было</button></div></div>`).join('');
+  h+=mine.map(a=>`<div class="pr-hint">⏳ ${prEsc((PACT[a.act]||[a.act])[0])} — ждёт ответа ${gen}</div>`).join('')+'</div>';
+  const chips=c=>Object.entries(PACT).filter(([k,v])=>v[3]===c).map(([k,v])=>`<button class="pr-chip" data-pr="act" data-k="${k}">${v[0]}</button>`).join('');
+  const done=c=>acts.filter(a=>a.status==='ok'&&(PACT[a.act]||[])[3]===c).slice(0,3).map(a=>'✓ '+prEsc((PACT[a.act]||[a.act])[0])+(a.who===P.me?'':' ('+prEsc(nm)+')')).join(' · ');
+  h+=`<div class="pr-card"><div class="pr-h"><b>Романтика</b><span>баллы — после подтверждения</span></div>${P.extra?P.extra():''}<div class="pr-row">${chips('r')}</div>${done('r')?`<div class="pr-hint">${done('r')}</div>`:''}</div>`;
+  const lv=prHeartLv(),wish=(P.msgs||[]).filter(m=>m.kind==='wish').slice(0,4);
+  h+=`<div class="pr-card pr-int"><div class="pr-h"><b>Интимная жизнь</b><span>только для вас двоих</span></div>
+   <div class="pr-heart" style="--lv:${lv.toFixed(2)}"><svg viewBox="0 0 100 90" aria-label="Сердце близости: ${Math.round(lv*100)}%"><defs><radialGradient id="prhg" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#ffb3c7"/><stop offset=".6" stop-color="#ff3d6e"/><stop offset="1" stop-color="#b3123f"/></radialGradient></defs><path d="M50 84 C20 62 4 46 4 28 C4 14 15 4 28 4 C38 4 46 10 50 18 C54 10 62 4 72 4 C85 4 96 14 96 28 C96 46 80 62 50 84Z" fill="url(#prhg)"/><ellipse cx="32" cy="22" rx="10" ry="6" fill="#fff" opacity=".35" transform="rotate(-25 32 22)"/></svg><small>${lv>=.8?'горит':lv>=.4?'тёплое':lv>0?'разгорается':'ждёт вас'}</small></div>
+   ${Object.entries(PACT).filter(([k,v])=>v[3]==='i').map(([k,v])=>`<button class="pr-int-row" data-pr="act" data-k="${k}"><b>${v[0]}</b><span>${prEsc(v[4]||'')}</span></button>`).join('')}
+   ${done('i')?`<div class="pr-hint">${done('i')}</div>`:''}
+   <div class="pr-h" style="margin-top:12px"><b>Чего хочется сейчас</b></div>
+   ${wish.map(m=>`<div class="pr-wish${m.who===P.me?' me':''}"><span>${m.who===P.me?'Ты':prEsc(nm)}: ${prEsc(m.text)}</span>${m.who===P.me?'':`<button class="pr-chip" data-pr="yes" data-t="${prEsc((m.text||'').slice(0,60))}">❤ Да</button>`}</div>`).join('')}
+   <form class="pr-add" data-prf="wish"><input name="t" maxlength="200" placeholder="Напиши, чего бы тебе хотелось…" autocomplete="off"><button class="pr-btn">→</button></form></div>`;
+  h+=`<div class="pr-card"><div class="pr-h"><b>Сообщения</b></div><div class="pr-row">${['heart','miss','proud','hug'].map(k=>`<button class="pr-chip" data-pr="send" data-k="${k}">${PRK[k]}</button>`).join('')}</div>
+   <form class="pr-add" data-prf="msg"><input name="t" maxlength="200" placeholder="Написать ${prEsc(dat)}" autocomplete="off"><button class="pr-btn">→</button></form>`;
+  const ms=(P.msgs||[]).filter(m=>m.kind!=='wish').slice(0,5);if(ms.length)h+=`<div class="pr-msgs">${ms.map(m=>`<div class="${m.who===P.me?'me':''}"><b>${m.who===P.me?'Ты':prEsc(nm)}:</b> ${m.kind==='msg'?prEsc(m.text):prEsc(prKind(m.kind))+(m.text?' — '+prEsc(m.text):'')}<small>${prAgo(m.created_at)}</small></div>`).join('')}</div>`;
+  h+=`</div><div class="pr-card"><div class="pr-h"><b>Общие планы</b><span>${P.goals.filter(g=>g.done).length}/${P.goals.length}</span></div>${P.goals.map(g=>`<div class="pr-goal${g.done?' done':''}"><button class="pr-ck${g.done?' on':''}" data-pr="gtog" data-id="${prEsc(g.id)}" aria-label="${g.done?'Сделано':'Не сделано'}: ${prEsc(g.t)}"></button><span>${prEsc(g.t)}</span><button class="pr-x" data-pr="gdel" data-id="${prEsc(g.id)}" aria-label="Удалить">×</button></div>`).join('')||'<div class="pr-hint">Например: «Переезд в 2027», «Снять короткометражку», «Новый год в Нью-Йорке».</div>'}
    <form class="pr-add" data-prf="goal"><input name="t" maxlength="120" placeholder="Общий план" autocomplete="off"><button class="pr-btn">+</button></form>
    <div class="pr-row" style="justify-content:flex-end"><button class="pr-link" data-pr="setup">настройки связи</button></div></div>`;
   return h}
@@ -526,7 +559,7 @@ function prSetup(){const c=PAIR.cfg;prModal(c?`<h3>Связь подключен
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-pr]');if(!b)return;const a=b.dataset.pr,ov=document.getElementById('pr-ov');
   if(a==='setup')prSetup();else if(a==='close')ov&&ov.classList.remove('on');
   else if(a==='send')pairSend(b.dataset.k,'');
-  else if(a==='act')pairAct(b.dataset.k);else if(a==='later'){PAIR.dis.add(b.dataset.id);prPush()}else if(a==='ans')pairAnswer(b.dataset.id,b.dataset.ok==='1');
+  else if(a==='act')pairAct(b.dataset.k);else if(a==='yes'){pairSend('yes',b.dataset.t)}else if(a==='later'){PAIR.dis.add(b.dataset.id);prPush()}else if(a==='ans')pairAnswer(b.dataset.id,b.dataset.ok==='1');
   else if(a==='gtog')pairGoal('tog',b.dataset.id);else if(a==='gdel'){if(confirm('Удалить общий план?'))pairGoal('del',b.dataset.id)}
   else if(a==='copy'){const t=document.getElementById('pr-code');t.select();try{await navigator.clipboard.writeText(t.value);PAIR.toast('Код скопирован','Отправь его в мессенджере')}catch(e){}}
   else if(a==='off'){if(confirm('Отключить связь на этом устройстве?')){PAIR.cfg=null;PAIR.partner=null;PAIR.msgs=[];PAIR.goals=[];prSaveCfg();ov.classList.remove('on');PAIR.onUpdate()}}
@@ -534,18 +567,20 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-pr]'
   else if(a==='create0'){PAIR.cfg={u:PAIR_DEF.u,k:PAIR_DEF.k,r:prRoom()};PAIR.busy=false;await pairSync();if(PAIR.err){const er=PAIR.err;PAIR.cfg=null;PAIR.toast('Не получилось',er);return}prSaveCfg();prSetup();PAIR.toast('Пара создана','Отправь код второму игроку')}
   else if(a==='create'){let u=document.getElementById('pr-u').value.trim(),k=document.getElementById('pr-k').value.trim();if(!/^https:\/\/[^\s/]+\.supabase\.co\/?$/.test(u)||k.length<20){PAIR.toast('Проверь адрес и ключ','Адрес вида https://xxxx.supabase.co');return}
     PAIR.cfg={u:u.replace(/\/+$/,''),k,r:prRoom()};PAIR.busy=false;await pairSync();if(PAIR.err){const er=PAIR.err;PAIR.cfg=null;PAIR.toast('Не получилось',er);return}prSaveCfg();prSetup();PAIR.toast('Пара создана','Отправь код второму игроку')}});
-document.addEventListener('submit',e=>{const f=e.target.closest('[data-prf]');if(!f)return;e.preventDefault();e.stopImmediatePropagation();const v=(f.t.value||'').trim();if(!v)return;f.t.value='';f.t.blur();f.dataset.prf==='msg'?pairSend('msg',v):pairGoal('add',null,v)},true);
+document.addEventListener('submit',e=>{const f=e.target.closest('[data-prf]');if(!f)return;e.preventDefault();e.stopImmediatePropagation();const v=(f.t.value||'').trim();if(!v)return;f.t.value='';f.t.blur();const t=f.dataset.prf;t==='msg'||t==='wish'?pairSend(t,v):pairGoal('add',null,v)},true);
 setInterval(()=>{if(!document.hidden)pairSync()},12000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pairSync()});
 
-PAIR.me='denis';PAIR.pn='Алиса';PAIR.onCredit=a=>{const p=(PACT[a.act]||[])[2]||10;award(p);D.rel=Math.min(100,D.rel+.8);save();renderHud();if((D.floor||0)===0)renderPanel();$('house').innerHTML=houseSVG()};PAIR.toast=(a,b)=>toast(a,b);
+PAIR.me='denis';PAIR.pn='Алиса';PAIR.extra=()=>`<div class="pr-hint">🌷 Следующие цветы для Алисы — ${(D.flowersNext||'').split('-').reverse().slice(0,2).join('.')}</div>`;PAIR.onCredit=a=>{if(a.act==='flowers'&&a.who==='denis'){const d=new Date();d.setDate(d.getDate()+14);D.flowersNext=dk(d)}const p=(PACT[a.act]||[])[2]||10;award(p);D.rel=Math.min(100,D.rel+.8);save();renderHud();if((D.floor||0)===0)renderPanel();$('house').innerHTML=houseSVG()};PAIR.toast=(a,b)=>toast(a,b);
 PAIR.status=()=>{const t=today(),tk=D.tasks[t]||[],L=D.log[t]||{};return{name:D.name,lvl:lvlInfo().l+1,today:[tk.filter(x=>x.done).length,tk.length],mood:['','Пусто','Так себе','Нормально','Хорошо','Огонь'][L.mood||0]||'',note:L.note||''}};
-PAIR.onUpdate=()=>{if(D.onb&&$('house')&&!$('house').classList.contains('moving'))$('house').innerHTML=houseSVG();if(!D.onb||(D.floor||0)!==0)return;const el=$('pairbox');if(el&&!(document.activeElement&&el.contains(document.activeElement)&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)))el.innerHTML=pairCard()};
+PAIR.onUpdate=()=>{if(D.onb){renderTabs();renderUs()}if(D.onb&&$('house')&&!$('house').classList.contains('moving'))$('house').innerHTML=houseSVG();if(!D.onb||(D.floor||0)!==0)return;const el=$('pairbox');if(el&&!(document.activeElement&&el.contains(document.activeElement)&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)))el.innerHTML=pairCard()};
 setTimeout(pairSync,2000);
 /* ---------- events ---------- */
-document.addEventListener('click',e=>{const b=e.target.closest('button,[data-floor],[data-ali]');if(!b)return;const k=b.dataset,t=today();
+document.addEventListener('click',e=>{const b=e.target.closest('button,[data-floor],[data-ali]');if(b&&b.dataset.pr)return;if(!b)return;const k=b.dataset,t=today();
   if(k.qn){qGrab();const n=+k.qn;if(n===7){qFinish();return}qStep(n);return}
   if(k.qc){const a=Q.a[k.qc]=Q.a[k.qc]||[],v=k.v,i=a.indexOf(v);if(k.qc==='rhythm'){Q.a.rhythm=[v]}else if(i>=0)a.splice(i,1);else{if(k.qc==='hab'&&a.length>=6){toast('Максимум 6','Остальные можно добавить потом');return}a.push(v)}qGrab();qStep(Q.i);return}
-  if(k.ali&&b.closest('#house')){if((D.floor||0)!==0)ride(0);setTimeout(()=>{const el=$('pairbox');el&&el.scrollIntoView({behavior:'smooth',block:'start'})},D.floor?1900:50);return}
+  if(k.ali&&b.closest('#house')){D.view='us';save();render();window.scrollTo({top:0,behavior:'smooth'});return}
+  if(k.view){D.view=k.view;save();render();window.scrollTo({top:0});return}
+  if(k.flw){const d=new Date();d.setDate(d.getDate()+1);D.flowersNext=dk(d);D.flowRemind=today();save();render();toast('Напомню завтра','🌷');return}
   if(k.floor!==undefined&&b.closest('#house')){ride(+k.floor);return}
   if(k.close){$('modal').classList.remove('on');return}
   if(k.tk){const x=(D.tasks[t]||[]).find(z=>z.id===k.tk);if(!x)return;x.done=!x.done;if(x.done){award(10);SFX.ok();if(D.tasks[t].every(z=>z.done)&&D.tasks[t].length>=2){award(25);setTimeout(()=>kick('Толчок! День закрыт'),300)}}else unaward(10);done()}
