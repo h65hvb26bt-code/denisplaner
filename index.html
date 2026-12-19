@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="2026-12-19.2"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0f1a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Глубина">
+<html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="2026-12-19.3"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0f1a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Глубина">
 <title>Глубина — игра Дениса</title><style>.chibi{display:block;width:100%;height:auto;overflow:visible}
 .chibi.face{width:40px;height:40px;overflow:hidden}
 .chibi .bob{animation:chbob 2.6s ease-in-out infinite;transform-origin:60px 190px}
@@ -171,6 +171,8 @@ details summary{cursor:pointer;color:var(--gold2)}
 .pr-x{border:0;background:none;color:var(--mute,#9aa8c3);font-size:18px;cursor:pointer}
 .pr-ov{position:fixed;inset:0;z-index:90;background:#03060dd9;display:none;align-items:center;justify-content:center;padding:18px}.pr-ov.on{display:flex}
 .pr-box{zoom:var(--z,1);width:min(100%,440px);max-height:90vh;overflow:auto;background:#121a2b;color:#eef2fa;border:1px solid #2c3a57;border-radius:20px;padding:18px}.pr-box h3{margin:0 0 6px}.pr-box summary{cursor:pointer;color:#ffd892;margin-top:12px}
+.float{animation:flt 5s ease-in-out infinite}@keyframes flt{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.pr-req{background:#3a2d1444;border:1px solid #e8b45a88;border-radius:12px;padding:9px 11px;margin:6px 0;font-size:14px}
 </style></head><body>
 <div id="intro" hidden><div class="q" id="qbox"></div></div>
 <main id="app"><div class="hud" id="hud"></div><div class="house" id="house"></div><section class="panel" id="panel"></section><div class="foot">Глубина · личная игра Дениса</div></main>
@@ -349,8 +351,8 @@ function clapSVG(){return `<svg viewBox="0 0 64 56" class="totem" aria-hidden="t
 const FY=[40,165,290,415],FH=120;
 function houseSVG(){const fl=D.floor||0,habs=D.habits,t=today(),tk=D.tasks[t]||[],hd=habs.filter(h=>h.days&&h.days[t]).length,ds=D.dreamSteps,dp=ds.length?ds.filter(s=>s.done).length/ds.length:0,C=2*Math.PI*30;
   const fig=(p,w,x,y,cls,o={})=>`<foreignObject x="${x}" y="${y}" width="${w}" height="${w*200/120}" class="${cls}"><div xmlns="http://www.w3.org/1999/xhtml">${chibi(p,o)}</div></foreignObject>`;
-  let s=`<svg class="hs" viewBox="0 0 360 560" role="img" aria-label="Дом уровней сна"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1426"/><stop offset="1" stop-color="#1a2a48"/></linearGradient><linearGradient id="lamp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd892" stop-opacity=".55"/><stop offset="1" stop-color="#ffd892" stop-opacity="0"/></linearGradient><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b5f86"/><stop offset="1" stop-color="#0d2238"/></linearGradient><radialGradient id="vault"><stop offset="0" stop-color="#ffd892"/><stop offset="1" stop-color="#ffd892" stop-opacity="0"/></radialGradient></defs>
-  <rect width="360" height="560" fill="url(#sky)"/>${Array.from({length:26},(_,i)=>`<circle cx="${(i*67)%360}" cy="${(i*29)%36+3}" r="${i%3?.7:1.2}" fill="#fff" opacity=".6"/>`).join('')}
+  let s=`<svg class="hs" viewBox="0 -96 360 656" role="img" aria-label="Дом уровней сна"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1426"/><stop offset="1" stop-color="#1a2a48"/></linearGradient><linearGradient id="lamp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd892" stop-opacity=".55"/><stop offset="1" stop-color="#ffd892" stop-opacity="0"/></linearGradient><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b5f86"/><stop offset="1" stop-color="#0d2238"/></linearGradient><radialGradient id="vault"><stop offset="0" stop-color="#ffd892"/><stop offset="1" stop-color="#ffd892" stop-opacity="0"/></radialGradient></defs>
+  <rect y="-96" width="360" height="656" fill="url(#sky)"/>${aliHouse()}${Array.from({length:26},(_,i)=>`<circle cx="${(i*67)%360}" cy="${(i*29)%36+3}" r="${i%3?.7:1.2}" fill="#fff" opacity=".6"/>`).join('')}
   <path d="M0 40 L180 12 L360 40 Z" fill="#1b2438"/><rect x="0" y="36" width="360" height="6" fill="#2c3a57"/>`;
   // floor 0 — reality: warm apartment
   s+=`<g class="fz${fl===0?' on':''}" data-floor="0"><rect x="0" y="${FY[0]}" width="296" height="${FH}" fill="#2a2230"/><rect x="0" y="${FY[0]}" width="296" height="${FH}" fill="url(#lamp)"/>
@@ -390,6 +392,9 @@ function houseSVG(){const fl=D.floor||0,habs=D.habits,t=today(),tk=D.tasks[t]||[
   <g class="car" style="transform:translateY(${cy}px)"><path d="M330 -40 V0" stroke="#8a93a8" stroke-width="1.5"/><rect x="304" y="0" width="52" height="84" rx="3" fill="#2a2230" stroke="#e8b45a" stroke-width="2"/><rect x="306" y="2" width="48" height="10" fill="#e8b45a" opacity=".3"/>
   ${fig(DEN,40,310,12,'figD car-fig',{mood:'happy'})}<rect class="door doorL" x="306" y="12" width="0" height="70" fill="#4a4258"/><g class="door doorL"><rect x="295" y="12" width="11" height="70" fill="#4a4258"/></g><g class="door doorR"><rect x="354" y="12" width="11" height="70" fill="#4a4258"/></g></g></svg>`;
   return s}
+function aliHouse(){const p=PAIR.partner&&PAIR.partner.data,inc=PAIR.acts?PAIR.acts.filter(a=>a.who!=='denis'&&a.status==='pending').length:0,fig=`<foreignObject x="196" y="-88" width="34" height="57" class="figA"><div xmlns="http://www.w3.org/1999/xhtml">${chibi(ALI,{mood:'happy',wear:{t:'dress',c1:'#f2a7c3',c2:'#e48fb0',shoes:'#ffffff'}})}</div></foreignObject>`;
+  return `<g class="alih" data-ali="1" style="cursor:pointer"><g class="float"><path d="M118 -30 Q170 -40 236 -30 Q214 -8 176 -4 Q140 -8 118 -30Z" fill="#2c3a57"/><path d="M118 -30 Q170 -40 236 -30" stroke="#5f7aa8" stroke-width="3" fill="none"/><path d="M134 -30 v-30 h40 v30z" fill="#f4e6ef"/><path d="M128 -58 L154 -78 L180 -58z" fill="#c45a92"/><rect x="142" y="-52" width="12" height="10" rx="1.5" fill="#ffd892"/><path d="M148 -52 v10 M142 -47 h12" stroke="#c45a92" stroke-width="1"/><rect x="160" y="-46" width="9" height="16" rx="1" fill="#8a5a7a"/><circle cx="148" cy="-47" r="14" fill="#ffd892" opacity=".18"/>${fig}<path d="M120 -26 q-6 8 -2 16 M232 -26 q6 8 2 16" stroke="#7fc9a5" stroke-width="2" fill="none"/></g>
+  <rect x="236" y="-82" width="${inc?112:104}" height="${p&&p.today?30:18}" rx="9" fill="#000a"/><text x="244" y="-69" font-size="9" font-weight="700" fill="#ffd892">Домик Алисы${inc?' · ждёт '+inc:''}</text>${p&&p.today?`<text x="244" y="-57" font-size="8" fill="#c9d4ea">сегодня ${p.today[0]}/${p.today[1]}${p.mood?' · '+p.mood:''}</text>`:''}</g>`}
 function ride(f){if(f===D.floor){renderPanel();return}const h=$('house');h.classList.add('moving');tone(330,.2,'sine',.03);setTimeout(()=>{D.floor=f;save();const car=h.querySelector('.car');car.style.transform=`translateY(${FY[f]+FH-86}px)`;h.querySelectorAll('.fz').forEach(z=>z.classList.toggle('on',+z.dataset.floor===f&&!!z.querySelector('.fhl')));
   h.querySelectorAll('svg.hs circle[cx="352"]').forEach((c,i)=>c.setAttribute('fill',i===f?'#ffd892':'#3a4560'));renderPanel()},450);setTimeout(()=>{h.classList.remove('moving');SFX.ding()},1950)}
 /* ---------- panels ---------- */
@@ -403,7 +408,7 @@ function panel0(){const t=today(),tk=D.tasks[t]||(D.tasks[t]=[]),L=D.log[t]||{},
    ${L.totem?`<div class="row"><span class="t">${esc(['','Пусто','Так себе','Нормально','Хорошо','Огонь'][L.mood]||'')}${L.note?` — <i>${esc(L.note)}</i>`:''}</span><button class="btn ghost sm" data-totem="1">Изменить</button></div>`:`<div class="add"><button class="btn" data-totem="1" style="flex:1">Хлопнуть и проверить день</button></div>`}</div>`;
   h+=`<div class="card"><h3><span style="width:34px;display:inline-block">${chibi(ALI,{mood:'happy',wear:{t:'dress',c1:'#f2a7c3',c2:'#e48fb0',shoes:'#ffffff'}}).replace('class="chibi ','class="chibi face ')}</span>Алиса<span class="k">${relWord(rel)}</span></h3>
    <div class="bar" style="margin:4px 0 8px"><i style="width:${rel}%"></i></div><div class="hint">Отношения ${rel}% · до её дня рождения ${bd} ${bd%10===1&&bd%100!==11?'день':bd%10>=2&&bd%10<=4&&(bd%100<10||bd%100>=20)?'дня':'дней'}</div>
-   <div class="chips" style="margin-top:10px">${[['date','Свидание'],['comp','Комплимент'],['call','Созвон'],['hug','Обнять'],['help','Помочь с делом']].map(([k,n])=>`<button class="chip${(D.relLog[t]||[]).includes(k)?' on':''}" data-rel="${k}">${n}</button>`).join('')}</div>
+   <div class="hint" style="margin-top:8px">Обнять, свидание, комплимент — в блоке «Мы» ниже: баллы придут, когда Алиса подтвердит.</div>
    ${D.dates.length?`<div class="hint" style="margin-top:10px">Идея на свидание: <b style="color:var(--ink)">${esc(D.dates[new Date().getDate()%D.dates.length])}</b></div>`:''}</div>`;
   h+=`<div id="pairbox">${pairCard()}</div>`;
   return h}
@@ -450,7 +455,7 @@ function qFinish(){const a=Q.a;D.name=a.name||'Денис';D.dream=a.dream||'';D
   if(D.dream&&!D.dreamSteps.length)D.dreamSteps=[];D.onb=1;D.floor=0;save();const dv=document.createElement('div');dv.className='dive';document.body.appendChild(dv);SFX.low();setTimeout(()=>dv.remove(),1900);render();if(D.music)musicStart();setTimeout(()=>toast('Добро пожаловать в Глубину','Нажми на этаж — лифт отвезёт'),1200)}
 /* ---------- «Мы»: связь двух игр через Supabase (REST, без библиотек) ---------- */
 const PAIR_DEF={u:'https://funycvjpiiajvuaonrgo.supabase.co',k:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ1bnljdmpwaWlhanZ1YW9ucmdvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2MzIyNTUsImV4cCI6MjExMzIwODI1NX0.W1ObQtJcg9HxlgXiWKt8xpSZ9boz3Y2VuMsp7Ic4PiY'};
-const PAIR={cfg:null,partner:null,msgs:[],goals:[],err:'',ok:0,me:'',pn:'',status:()=>({}),toast:()=>{},onUpdate:()=>{},busy:false};
+const PAIR={cfg:null,partner:null,msgs:[],goals:[],acts:[],err:'',ok:0,me:'',pn:'',status:()=>({}),toast:()=>{},onUpdate:()=>{},busy:false};
 (()=>{try{PAIR.cfg=JSON.parse(localStorage.getItem('pair-cfg')||'null')}catch(e){}})();
 const prEsc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function prSaveCfg(){try{PAIR.cfg?localStorage.setItem('pair-cfg',JSON.stringify(PAIR.cfg)):localStorage.removeItem('pair-cfg')}catch(e){}}
@@ -461,15 +466,23 @@ async function sb(path,o={}){const c=PAIR.cfg,r=await fetch(c.u.replace(/\/+$/,'
   const t=await r.text();if(!r.ok)throw new Error(r.status===404?'Таблицы не найдены — выполни SQL из инструкции':r.status===401||r.status===403?'Ключ не подходит или нет доступа':'Ошибка сервера '+r.status);return t?JSON.parse(t):null}
 async function pairSync(){if(!PAIR.cfg||PAIR.busy)return;PAIR.busy=true;const R=encodeURIComponent(PAIR.cfg.r);
   try{await sb('pair_status?on_conflict=room,who',{m:'POST',p:'resolution=merge-duplicates,return=minimal',b:[{room:PAIR.cfg.r,who:PAIR.me,data:PAIR.status(),updated_at:new Date().toISOString()}]});
-    const[st,ms,gs]=await Promise.all([sb('pair_status?select=who,data,updated_at&room=eq.'+R),sb('pair_msgs?select=id,who,kind,text,created_at&room=eq.'+R+'&order=id.desc&limit=30'),sb('pair_goals?select=id,t,done,by,updated_at&room=eq.'+R+'&order=created_at.asc')]);
+    const[ac,st,ms,gs]=await Promise.all([sb('pair_acts?select=id,who,act,status,created_at,answered_at&room=eq.'+R+'&order=created_at.desc&limit=40'),sb('pair_status?select=who,data,updated_at&room=eq.'+R),sb('pair_msgs?select=id,who,kind,text,created_at&room=eq.'+R+'&order=id.desc&limit=30'),sb('pair_goals?select=id,t,done,by,updated_at&room=eq.'+R+'&order=created_at.asc')]);
     PAIR.partner=(st||[]).find(x=>x.who!==PAIR.me)||null;
     const seen=+(localStorage.getItem('pair-seen')||0),fresh=(ms||[]).filter(m=>m.who!==PAIR.me&&m.id>seen);
     if(fresh.length){if(seen)fresh.slice(0,3).reverse().forEach((m,i)=>setTimeout(()=>PAIR.toast(PAIR.pn+': '+prKind(m.kind),m.text||''),i*2800));try{localStorage.setItem('pair-seen',String(Math.max(...fresh.map(m=>m.id))))}catch(e){}}
-    PAIR.msgs=ms||[];PAIR.goals=gs||[];PAIR.err='';PAIR.ok=Date.now()}
+    PAIR.msgs=ms||[];PAIR.goals=gs||[];PAIR.acts=ac||[];{const SN=prSet('pair-actseen'),first=!localStorage.getItem('pair-actseen');let ch=false;PAIR.acts.forEach(a=>{const key=a.id+':'+a.status;if(SN.has(key))return;SN.add(key);ch=true;if(first)return;if(a.who!==PAIR.me&&a.status==='pending')PAIR.toast(PAIR.pn+' '+PACT[a.act]?.[1],'Подтверди в блоке «Мы»');else if(a.who===PAIR.me&&a.status==='ok')PAIR.toast(PAIR.pn+' подтвердил'+(PAIR.pn==='Алиса'?'а':'')+'!',PACT[a.act]?.[0]+' · баллы начислены');else if(a.who===PAIR.me&&a.status==='no')PAIR.toast(PAIR.pn+' не подтвердил'+(PAIR.pn==='Алиса'?'а':''),PACT[a.act]?.[0])});if(ch)prPut('pair-actseen',SN)}
+    PAIR.acts.filter(a=>a.who===PAIR.me&&a.status==='ok').forEach(prCredit);PAIR.err='';PAIR.ok=Date.now()}
   catch(e){PAIR.err=e&&e.message&&!/fetch|network|Load failed/i.test(e.message)?e.message:'Нет связи с сервером'}
   PAIR.busy=false;try{PAIR.onUpdate()}catch(e){}}
 const PRK={heart:'❤ сердечко',miss:'скучаю',proud:'горжусь тобой',hug:'обнимаю',msg:'сообщение'};
 const prKind=k=>PRK[k]||k;
+const PACT={hug:['Обнять','обнимает тебя',10],date:['Свидание','зовёт тебя на свидание',25],time:['Время вместе','отмечает, что вы провели время вместе',15],walk:['Прогулка','отмечает вашу прогулку',15],call:['Созвон','отмечает ваш созвон',10],comp:['Комплимент','делает тебе комплимент',8],help:['Помощь с делом','отмечает помощь тебе с делом',15]};
+const prSet=k=>{try{return new Set(JSON.parse(localStorage.getItem(k)||'[]'))}catch(e){return new Set()}},prPut=(k,S)=>{try{localStorage.setItem(k,JSON.stringify([...S].slice(-300)))}catch(e){}};
+function prCredit(a){const C=prSet('pair-cred');if(C.has(a.id))return;C.add(a.id);prPut('pair-cred',C);try{PAIR.onCredit&&PAIR.onCredit(a)}catch(e){}}
+async function pairAct(k){if(!PAIR.cfg){PAIR.toast('Сначала подключи связь «Мы»','Тогда '+PAIR.pn+' сможет подтверждать действия');return}if(PAIR.acts.some(a=>a.who===PAIR.me&&a.act===k&&a.status==='pending')){PAIR.toast('Уже ждёт ответа',PACT[k][0]);return}
+  try{await sb('pair_acts',{m:'POST',p:'return=minimal',b:{id:Math.random().toString(36).slice(2,12),room:PAIR.cfg.r,who:PAIR.me,act:k,status:'pending'}});PAIR.toast('Отправлено на подтверждение',PACT[k][0]+' — баллы придут, когда '+PAIR.pn+' подтвердит');pairSync()}catch(e){PAIR.toast('Не отправилось',e.message)}}
+async function pairAnswer(id,ok){const a=PAIR.acts.find(x=>x.id===id);if(!a||a.status!=='pending')return;a.status=ok?'ok':'no';PAIR.onUpdate();
+  try{await sb('pair_acts?id=eq.'+encodeURIComponent(id),{m:'PATCH',p:'return=minimal',b:{status:a.status,answered_at:new Date().toISOString()}});if(ok)prCredit(a);else PAIR.toast('Отмечено','Без баллов');pairSync()}catch(e){a.status='pending';PAIR.toast('Не получилось',e.message);PAIR.onUpdate()}}
 async function pairSend(kind,text){if(!PAIR.cfg)return;try{await sb('pair_msgs',{m:'POST',p:'return=minimal',b:{room:PAIR.cfg.r,who:PAIR.me,kind,text:(text||'').slice(0,200)}});PAIR.toast('Отправлено',prKind(kind));pairSync()}catch(e){PAIR.toast('Не отправилось',e.message)}}
 async function pairGoal(op,id,v){if(!PAIR.cfg)return;try{if(op==='add')await sb('pair_goals',{m:'POST',p:'return=minimal',b:{id:Math.random().toString(36).slice(2,11),room:PAIR.cfg.r,t:v.slice(0,120),by:PAIR.me,done:false}});
   else if(op==='tog'){const g=PAIR.goals.find(x=>x.id===id);if(!g)return;g.done=!g.done;PAIR.onUpdate();await sb('pair_goals?id=eq.'+encodeURIComponent(id),{m:'PATCH',p:'return=minimal',b:{done:g.done,updated_at:new Date().toISOString()}})}
@@ -480,6 +493,13 @@ function pairCard(){const P=PAIR,pn=P.pn;
   const p=P.partner,d=p&&p.data||{};let h=`<div class="pr-card"><div class="pr-h"><b>Мы · ${prEsc(d.name||pn)}</b><span>${p?'был'+(pn==='Алиса'?'а':'')+' '+prAgo(p.updated_at):'ещё не заходил'+(pn==='Алиса'?'а':'')}</span></div>`;
   if(P.err)h+=`<div class="pr-hint pr-err">${prEsc(P.err)}</div>`;
   if(p)h+=`<div class="pr-stats"><div><small>Уровень</small><b>${prEsc(d.lvl||1)}</b></div><div><small>Задачи сегодня</small><b>${d.today?prEsc(d.today[0]+' / '+d.today[1]):'—'}</b></div><div><small>Настроение</small><b>${prEsc(d.mood||'—')}</b></div></div>${d.note?`<div class="pr-hint">«${prEsc(d.note)}»</div>`:''}`;
+  {const inc=P.acts.filter(a=>a.who!==P.me&&a.status==='pending'),mine=P.acts.filter(a=>a.who===P.me&&a.status==='pending'),done=P.acts.filter(a=>a.status==='ok').slice(0,3);
+   h+=`<div class="pr-h" style="margin-top:10px"><b>Вместе</b><span>баллы — после подтверждения</span></div>`;
+   h+=inc.map(a=>`<div class="pr-req"><span><b>${prEsc(d.name||pn)}</b> ${prEsc(PACT[a.act]?.[1]||a.act)}</span><div class="pr-row" style="margin-top:6px"><button class="pr-btn" data-pr="ans" data-id="${prEsc(a.id)}" data-ok="1">Подтвердить</button><button class="pr-link" data-pr="ans" data-id="${prEsc(a.id)}" data-ok="0">Не было</button></div></div>`).join('');
+   h+=mine.map(a=>`<div class="pr-hint">⏳ ${prEsc(PACT[a.act]?.[0]||a.act)} — ждёт ответа ${pn==='Денис'?'Дениса':'Алисы'}</div>`).join('');
+   h+=`<div class="pr-row">${Object.entries(PACT).map(([k,v])=>`<button class="pr-chip" data-pr="act" data-k="${k}">${v[0]}</button>`).join('')}</div>`;
+   if(done.length)h+=`<div class="pr-hint">${done.map(a=>'✓ '+prEsc(PACT[a.act]?.[0]||a.act)+(a.who===P.me?'':' ('+prEsc(d.name||pn)+')')).join(' · ')}</div>`}
+  h+=`<div class="pr-h" style="margin-top:12px"><b>Сообщения</b></div>`;
   h+=`<div class="pr-row">${['heart','miss','proud','hug'].map(k=>`<button class="pr-chip" data-pr="send" data-k="${k}">${PRK[k]}</button>`).join('')}</div>
    <form class="pr-add" data-prf="msg"><input name="t" maxlength="200" placeholder="Написать ${prEsc(pn==='Денис'?'Денису':'Алисе')}" autocomplete="off"><button class="pr-btn">→</button></form>`;
   const ms=P.msgs.slice(0,5);if(ms.length)h+=`<div class="pr-msgs">${ms.map(m=>`<div class="${m.who===P.me?'me':''}"><b>${m.who===P.me?'Ты':prEsc(d.name||pn)}:</b> ${m.kind==='msg'?prEsc(m.text):prEsc(prKind(m.kind))+(m.text?' — '+prEsc(m.text):'')}<small>${prAgo(m.created_at)}</small></div>`).join('')}</div>`;
@@ -494,6 +514,7 @@ function prSetup(){const c=PAIR.cfg;prModal(c?`<h3>Связь подключен
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-pr]');if(!b)return;const a=b.dataset.pr,ov=document.getElementById('pr-ov');
   if(a==='setup')prSetup();else if(a==='close')ov&&ov.classList.remove('on');
   else if(a==='send')pairSend(b.dataset.k,'');
+  else if(a==='act')pairAct(b.dataset.k);else if(a==='ans')pairAnswer(b.dataset.id,b.dataset.ok==='1');
   else if(a==='gtog')pairGoal('tog',b.dataset.id);else if(a==='gdel'){if(confirm('Удалить общий план?'))pairGoal('del',b.dataset.id)}
   else if(a==='copy'){const t=document.getElementById('pr-code');t.select();try{await navigator.clipboard.writeText(t.value);PAIR.toast('Код скопирован','Отправь его в мессенджере')}catch(e){}}
   else if(a==='off'){if(confirm('Отключить связь на этом устройстве?')){PAIR.cfg=null;PAIR.partner=null;PAIR.msgs=[];PAIR.goals=[];prSaveCfg();ov.classList.remove('on');PAIR.onUpdate()}}
@@ -504,14 +525,15 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-pr]'
 document.addEventListener('submit',e=>{const f=e.target.closest('[data-prf]');if(!f)return;e.preventDefault();e.stopImmediatePropagation();const v=(f.t.value||'').trim();if(!v)return;f.t.value='';f.t.blur();f.dataset.prf==='msg'?pairSend('msg',v):pairGoal('add',null,v)},true);
 setInterval(()=>{if(!document.hidden)pairSync()},20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pairSync()});
 
-PAIR.me='denis';PAIR.pn='Алиса';PAIR.toast=(a,b)=>toast(a,b);
+PAIR.me='denis';PAIR.pn='Алиса';PAIR.onCredit=a=>{const p=(PACT[a.act]||[])[2]||10;award(p);D.rel=Math.min(100,D.rel+.8);save();renderHud();if((D.floor||0)===0)renderPanel();$('house').innerHTML=houseSVG()};PAIR.toast=(a,b)=>toast(a,b);
 PAIR.status=()=>{const t=today(),tk=D.tasks[t]||[],L=D.log[t]||{};return{name:D.name,lvl:lvlInfo().l+1,today:[tk.filter(x=>x.done).length,tk.length],mood:['','Пусто','Так себе','Нормально','Хорошо','Огонь'][L.mood||0]||'',note:L.note||''}};
-PAIR.onUpdate=()=>{if(!D.onb||(D.floor||0)!==0)return;const el=$('pairbox');if(el&&!(document.activeElement&&el.contains(document.activeElement)&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)))el.innerHTML=pairCard()};
+PAIR.onUpdate=()=>{if(D.onb&&$('house')&&!$('house').classList.contains('moving'))$('house').innerHTML=houseSVG();if(!D.onb||(D.floor||0)!==0)return;const el=$('pairbox');if(el&&!(document.activeElement&&el.contains(document.activeElement)&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)))el.innerHTML=pairCard()};
 setTimeout(pairSync,2000);
 /* ---------- events ---------- */
-document.addEventListener('click',e=>{const b=e.target.closest('button,[data-floor]');if(!b)return;const k=b.dataset,t=today();
+document.addEventListener('click',e=>{const b=e.target.closest('button,[data-floor],[data-ali]');if(!b)return;const k=b.dataset,t=today();
   if(k.qn){qGrab();const n=+k.qn;if(n===7){qFinish();return}qStep(n);return}
   if(k.qc){const a=Q.a[k.qc]=Q.a[k.qc]||[],v=k.v,i=a.indexOf(v);if(k.qc==='rhythm'){Q.a.rhythm=[v]}else if(i>=0)a.splice(i,1);else{if(k.qc==='hab'&&a.length>=6){toast('Максимум 6','Остальные можно добавить потом');return}a.push(v)}qGrab();qStep(Q.i);return}
+  if(k.ali&&b.closest('#house')){if((D.floor||0)!==0)ride(0);setTimeout(()=>{const el=$('pairbox');el&&el.scrollIntoView({behavior:'smooth',block:'start'})},D.floor?1900:50);return}
   if(k.floor!==undefined&&b.closest('#house')){ride(+k.floor);return}
   if(k.close){$('modal').classList.remove('on');return}
   if(k.tk){const x=(D.tasks[t]||[]).find(z=>z.id===k.tk);if(!x)return;x.done=!x.done;if(x.done){award(10);SFX.ok();if(D.tasks[t].every(z=>z.done)&&D.tasks[t].length>=2){award(25);setTimeout(()=>kick('Толчок! День закрыт'),300)}}else unaward(10);done()}
@@ -522,7 +544,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-flo
   else if(k.gym){if(D.gym[t]){delete D.gym[t];unaward(20)}else{D.gym[t]=1;award(20);SFX.ok()}done()}
   else if(k.son){if(D.son.last!==t){D.son.n=(D.son.n||0)+1;D.son.last=t;award(20);D.rel=Math.min(100,D.rel);SFX.ok();toast('Лучшее время дня','+20 XP')}done()}
   else if(k.draw){const el=$('drawIdea');if(el)el.textContent=pick(DRAW)}
-  else if(k.rel){const L=D.relLog[t]=D.relLog[t]||[];if(L.includes(k.rel))return;L.push(k.rel);D.rel=Math.min(100,D.rel+.6);award(10);SFX.ok();toast({date:'Свидание',comp:'Комплимент',call:'Созвон',hug:'Обнимашки',help:'Помощь'}[k.rel],'+10 XP · отношения растут');done()}
+  else if(k.rel){pairAct(k.rel);return;const L=D.relLog[t]=D.relLog[t]||[];if(L.includes(k.rel))return;L.push(k.rel);D.rel=Math.min(100,D.rel+.6);award(10);SFX.ok();toast({date:'Свидание',comp:'Комплимент',call:'Созвон',hug:'Обнимашки',help:'Помощь'}[k.rel],'+10 XP · отношения растут');done()}
   else if(k.gs){const[g,s]=k.gs.split(':'),G=D.goals.find(z=>z.id===g),St=G&&G.steps.find(z=>z.id===s);if(!St)return;St.done=!St.done;const w=G.lv===3?40:20;if(St.done){award(w);SFX.ok();if(G.steps.every(z=>z.done)&&!G.won){G.won=1;award(G.lv===3?150:60);setTimeout(()=>kick(G.lv===3?'Цель взята!':'Проект готов!'),300)}}else{unaward(w);if(G.won){G.won=0;unaward(G.lv===3?150:60)}}done()}
   else if(k.gx){if(confirm('Удалить проект?')){D.goals=D.goals.filter(z=>z.id!==k.gx);done()}}
   else if(k.ds){const s=D.dreamSteps.find(z=>z.id===k.ds);if(!s)return;s.done=!s.done;if(s.done){award(40);SFX.ok();if(D.dreamSteps.every(z=>z.done))setTimeout(()=>kick('Сейф открыт!'),300)}else unaward(40);done()}
