@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="2026-12-20.4"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0f1a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Глубина">
+<html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="2026-12-20.5"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0f1a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Глубина">
 <title>Глубина — игра Дениса</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><style>.chibi{display:block;width:100%;height:auto;overflow:visible}
 .chibi.face{width:40px;height:40px;overflow:hidden}
 .chibi .bob{animation:chbob 2.6s ease-in-out infinite;transform-origin:60px 190px}
@@ -195,6 +195,9 @@ details summary{cursor:pointer;color:var(--gold2)}
 .vtabs .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff5a8a;vertical-align:middle;margin-left:4px;box-shadow:0 0 8px #ff5a8a}
 #usv[hidden],#house[hidden],#panel[hidden]{display:none}
 .pr-guide{margin:6px 0 10px;padding-left:18px;font-size:14px;line-height:1.45}.pr-guide li{margin:6px 0}
+
+.acc-card{padding:12px;border-radius:14px;border:1px solid var(--line);margin:8px 0 12px}.acc-card b{display:block;margin-bottom:2px}
+.nb{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ff3b5c;color:#fff;font:700 11px/18px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--bg,#120b18);pointer-events:none}
 </style></head><body>
 <div id="intro" hidden><div class="q" id="qbox"></div></div>
 <main id="app"><div class="hud" id="hud"></div><div class="vtabs" id="vtabs"></div><div class="house" id="house"></div><section class="panel" id="panel"></section><section id="usv" hidden></section><div class="foot">Глубина · личная игра Дениса</div></main>
@@ -458,9 +461,9 @@ function renderPanel(){$('panel').innerHTML=[panel0,panel1,panel2,panel3][D.floo
 function renderHud(){const I=lvlInfo(),st=(()=>{let n=0;for(let i=0;i<500;i++){const k=daysAgo(i),L=D.log[k],tk=D.tasks[k];if((L&&L.totem)||(tk&&tk.some(x=>x.done)))n++;else if(i)break}return n})();
   $('hud').innerHTML=`<div class="lvl" style="--p:${Math.round(I.x/I.n*100)}"><b>${I.l+1}</b></div><div class="who"><small>${esc(RANKS[Math.min(I.l,RANKS.length-1)])}</small><strong>${esc(D.name)}</strong></div><span class="pill">✦ ${D.coins}</span><span class="pill">${st} дн.</span><button class="ib" data-set="1" aria-label="Настройки">${ICON.gear}</button>`}
 function flwDue(){return today()>=(D.flowersNext||'2026-12-27')}
-function renderTabs(){$('vtabs').innerHTML=`<button class="${D.view!=='us'?'on':''}" data-view="home">Дом</button><button class="${D.view==='us'?'on':''}" data-view="us">Мы ❤${(PAIR.acts||[]).some(a=>a.who!=='denis'&&a.status==='pending')||flwDue()?' <i class="dot"></i>':''}</button>`}
+function renderTabs(){setTimeout(()=>{try{nbMark(D.view==='us'?'us':'home');nbPaint()}catch(e){}},0);$('vtabs').innerHTML=`<button class="${D.view!=='us'?'on':''}" data-view="home">Дом</button><button class="${D.view==='us'?'on':''}" data-view="us">Мы ❤${(PAIR.acts||[]).some(a=>a.who!=='denis'&&a.status==='pending')||flwDue()?' <i class="dot"></i>':''}</button>`}
 function renderUs(){const el=$('usv');if(!el||D.view!=='us')return;if(document.activeElement&&el.contains(document.activeElement)&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
-  el.innerHTML=(flwDue()?`<div class="pr-flw"><b>🌷 Пора порадовать Алису цветами</b><div class="hint" style="margin:4px 0 8px">Раз в пару недель — маленький жест, который она очень ждёт.</div><div class="add"><button class="btn" data-pr="act" data-k="flowers">Подарил цветы</button><button class="btn ghost" data-flw="later">Напомнить завтра</button></div></div>`:'')+pairCard()}
+  el.innerHTML=(accAvail()&&!accOn()?'<div id="acc-box">'+accCard()+'</div>':'')+(flwDue()?`<div class="pr-flw"><b>🌷 Пора порадовать Алису цветами</b><div class="hint" style="margin:4px 0 8px">Раз в пару недель — маленький жест, который она очень ждёт.</div><div class="add"><button class="btn" data-pr="act" data-k="flowers">Подарил цветы</button><button class="btn ghost" data-flw="later">Напомнить завтра</button></div></div>`:'')+pairCard()}
 function render(){if(!D.onb){$('intro').hidden=false;qStep(0);return}$('intro').hidden=true;renderHud();renderTabs();const us=D.view==='us';$('house').hidden=us;$('panel').hidden=us;$('usv').hidden=!us;
   if(us)renderUs();else{$('house').innerHTML=houseSVG();renderPanel()}
   if(flwDue()&&D.flowRemind!==today()){D.flowRemind=today();save();setTimeout(()=>toast('🌷 Пора купить Алисе цветы','Отметь во вкладке «Мы»'),1500)}}
@@ -498,7 +501,7 @@ async function pairSync(){if(!PAIR.cfg||PAIR.busy)return;PAIR.busy=true;const R=
     const seen=+(localStorage.getItem('pair-seen')||0),fresh=(ms||[]).filter(m=>m.who!==PAIR.me&&m.id>seen);
     if(fresh.length){if(seen)fresh.slice(0,3).reverse().forEach((m,i)=>setTimeout(()=>PAIR.toast(PAIR.pn+': '+prKind(m.kind),m.text||''),i*2800));try{localStorage.setItem('pair-seen',String(Math.max(...fresh.map(m=>m.id))))}catch(e){}}
     PAIR.msgs=ms||[];PAIR.goals=gs||[];PAIR.acts=ac||[];{const SN=prSet('pair-actseen'),first=!localStorage.getItem('pair-actseen');let ch=false;PAIR.acts.forEach(a=>{const key=a.id+':'+a.status;if(SN.has(key))return;SN.add(key);ch=true;if(first)return;if(a.who!==PAIR.me&&a.status==='pending'){}else if(a.who===PAIR.me&&a.status==='ok')PAIR.toast(PAIR.pn+' подтвердил'+(PAIR.pn==='Алиса'?'а':'')+'!',PACT[a.act]?.[0]+' · баллы начислены');else if(a.who===PAIR.me&&a.status==='no')PAIR.toast(PAIR.pn+' не подтвердил'+(PAIR.pn==='Алиса'?'а':''),PACT[a.act]?.[0])});if(ch)prPut('pair-actseen',SN)}
-    PAIR.acts.filter(a=>a.who===PAIR.me&&a.status==='ok').forEach(prCredit);setTimeout(prPush,50);setTimeout(pairJobsSync,400);PAIR.err='';PAIR.ok=Date.now()}
+    PAIR.acts.filter(a=>a.who===PAIR.me&&a.status==='ok').forEach(prCredit);setTimeout(prPush,50);setTimeout(pairJobsSync,400);setTimeout(()=>{try{nbSync()}catch(e){}},600);PAIR.err='';PAIR.ok=Date.now()}
   catch(e){PAIR.err=e&&e.message&&!/fetch|network|Load failed/i.test(e.message)?e.message:'Нет связи с сервером'}
   PAIR.busy=false;try{PAIR.onUpdate()}catch(e){}}
 const PRK={heart:'❤ сердечко',miss:'скучаю',proud:'горжусь тобой',hug:'обнимаю',msg:'сообщение',wish:'хочется',yes:'❤ да, хочу'};
@@ -593,6 +596,67 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-pr]'
 document.addEventListener('submit',e=>{const f=e.target.closest('[data-prf]');if(!f)return;e.preventDefault();e.stopImmediatePropagation();const v=(f.t.value||'').trim();if(!v)return;f.t.value='';f.t.blur();const t=f.dataset.prf;t==='msg'||t==='wish'?pairSend(t,v):pairGoal('add',null,v)},true);
 setInterval(()=>{if(!document.hidden)pairSync()},12000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pairSync()});
 
+/* ---------- аккаунт: прогресс на всех устройствах ---------- */
+const GACC={app:'',inc:/^$/,ex:new Set(['pair-jobs-h','pair-push','ag-backup']),tok:localStorage.getItem('acc-tok')||'',login:localStorage.getItem('acc-login')||'',rev:+(localStorage.getItem('acc-rev')||0),dirty:localStorage.getItem('acc-dirty')==='1',last:+(localStorage.getItem('acc-last')||0),busy:false,err:'',t:0,onUpdate:()=>{},pulled:false,dirty0:localStorage.getItem('acc-dirty')==='1',since0:+(localStorage.getItem('acc-since')||0)};
+const accOn=()=>!!GACC.tok;const accAvail=()=>prHosted()||window.ACC_FORCE;
+async function accRpc(fn,args){const c=PAIR_DEF,r=await fetch(c.u+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:c.k,Authorization:'Bearer '+c.k,'Content-Type':'application/json'},body:JSON.stringify(args),keepalive:fn==='acc_put'&&JSON.stringify(args).length<60000});if(!r.ok)throw new Error('Сервер: '+r.status);return r.json()}
+function accKeys(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(GACC.inc.test(k)&&!GACC.ex.has(k))o[k]=localStorage.getItem(k)}return o}
+function accSet(k,v){GACC[k]=v;try{localStorage.setItem('acc-'+k,typeof v==='boolean'?(v?'1':'0'):String(v))}catch(e){}}
+(()=>{const P=Storage.prototype,s0=P.setItem,r0=P.removeItem;P.setItem=function(k,v){if(this===localStorage&&GACC.reloading&&!GACC.applying&&GACC.inc.test(k))return;s0.call(this,k,v);if(this===localStorage&&GACC.tok&&!GACC.applying&&GACC.inc.test(k)&&!GACC.ex.has(k))accDirty()};P.removeItem=function(k){r0.call(this,k);if(this===localStorage&&GACC.tok&&!GACC.applying&&GACC.inc.test(k)&&!GACC.ex.has(k))accDirty()}})();
+function accDirty(){if(!GACC.dirty){accSet('dirty',true);localStorage.setItem('acc-since',String(Date.now()))}clearTimeout(GACC.t);GACC.t=setTimeout(()=>accPush(),3000)}
+function accApply(data){if(!data||!data.ls)return;GACC.applying=true;try{const keep=accKeys();localStorage.setItem('acc-local-backup',JSON.stringify(keep));Object.keys(keep).forEach(k=>localStorage.removeItem(k));Object.entries(data.ls).forEach(([k,v])=>localStorage.setItem(k,v))}finally{GACC.applying=false}accSet('dirty',false);GACC.reloading=true;setTimeout(()=>location.reload(),150)}
+async function accPush(force){if(!GACC.tok||GACC.busy||GACC.reloading)return;if(!GACC.pulled&&!force)return;if(!GACC.dirty&&!force)return;GACC.busy=true;try{
+  const r=await accRpc('acc_put',{p_token:GACC.tok,p_app:GACC.app,p_data:{v:1,at:Date.now(),ls:accKeys()},p_base:GACC.rev,p_force:!!force,p_device:(navigator.platform||'')+' '+innerWidth+'px'});
+  if(r.error==='auth'){accLocalOut('Вход истёк — войди заново');return}
+  if(r.conflict){GACC.busy=false;return accPush(true)}
+  if(r.ok){accSet('rev',r.rev);accSet('dirty',false);accSet('last',Date.now());GACC.err=''}}
+ catch(e){GACC.err='Нет связи — сохраню, когда появится интернет'}finally{GACC.busy=false;GACC.onUpdate()}}
+async function accPull(apply){if(!GACC.tok||GACC.busy||GACC.reloading)return;GACC.busy=true;let r;try{r=await accRpc('acc_meta',{p_token:GACC.tok,p_app:GACC.app})}catch(e){GACC.busy=false;GACC.err='Нет связи';GACC.onUpdate();return}GACC.busy=false;
+  if(r.error==='auth'){accLocalOut('Вход истёк — войди заново');return}
+  const first=!GACC.pulled,loc=first?GACC.dirty0:GACC.dirty;GACC.pulled=true;
+  if(r.rev>GACC.rev){const since=first?GACC.since0:+(localStorage.getItem('acc-since')||0),srv=r.updated_at?Date.parse(r.updated_at):0;
+    if(!loc||srv>since){if(apply||(!loc&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))){const g=await accRpc('acc_get',{p_token:GACC.tok,p_app:GACC.app});if(g.data){accSet('rev',g.rev);accSet('last',Date.now());PAIR.toast&&PAIR.toast('☁ Загружаю прогресс с другого устройства','');accApply(g.data);return}}}
+    else return accPush(true)}
+  else if(GACC.dirty)return accPush();
+  accSet('last',Date.now());GACC.err='';GACC.onUpdate()}
+function accLocalOut(msg){['tok','login','rev','dirty','last'].forEach(k=>localStorage.removeItem('acc-'+k));GACC.tok='';GACC.login='';GACC.rev=0;GACC.dirty=false;if(msg)GACC.err=msg;GACC.onUpdate()}
+async function accEnter(reg){const l=(document.getElementById('acc-l')||{}).value||'',p=(document.getElementById('acc-p')||{}).value||'',p2=(document.getElementById('acc-p2')||{}).value;
+  const st=document.getElementById('acc-st');const say=t=>{if(st)st.textContent=t};
+  if(reg&&p!==p2){say('Пароли не совпадают');return}say(reg?'Создаю аккаунт…':'Вхожу…');
+  let r;try{r=await accRpc(reg?'acc_register':'acc_login',{p_login:l,p_pass:p})}catch(e){say('Нет связи с сервером. Проверь интернет.');return}
+  if(r.error){say({login:'Логин: 3–32 латинские буквы, цифры, точка, _ или -',short:'Пароль — минимум 6 символов',taken:'Такой логин уже занят. Если он твой — нажми «Войти».',bad:'Неверный логин или пароль'}[r.error]||'Ошибка');return}
+  accSet('tok',r.token);accSet('login',r.login);accSet('rev',0);GACC.pulled=true;
+  let m;try{m=await accRpc('acc_meta',{p_token:r.token,p_app:GACC.app})}catch(e){}
+  if(m&&m.rev>0){say('Нашла прогресс в аккаунте — загружаю…');const g=await accRpc('acc_get',{p_token:r.token,p_app:GACC.app});accSet('rev',g.rev);accSet('last',Date.now());accApply(g.data);return}
+  accSet('dirty',true);localStorage.setItem('acc-since',String(Date.now()));await accPush(true);say('');const o=document.getElementById('pr-ov');if(o)o.classList.remove('on');PAIR.toast&&PAIR.toast('☁ Аккаунт готов','Прогресс этого устройства сохранён. Войди тем же логином на других устройствах.');GACC.onUpdate()}
+function accForm(reg){prModal(`<h3>${reg?'Новый аккаунт':'Вход в аккаунт'}</h3><p class="pr-hint">${reg?'Создавай аккаунт <b>на устройстве, где сейчас весь твой прогресс</b> — он сразу сохранится в облако.':'Если в аккаунте уже есть прогресс, он заменит данные этого устройства (копия этого устройства сохранится на всякий случай).'}</p>
+  <input class="pr-in" id="acc-l" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Логин (латиницей)" value="${prEsc(GACC.login||'')}">
+  <input class="pr-in" id="acc-p" type="password" autocomplete="${reg?'new-password':'current-password'}" placeholder="Пароль">${reg?'<input class="pr-in" id="acc-p2" type="password" autocomplete="new-password" placeholder="Пароль ещё раз">':''}
+  <div class="pr-hint" id="acc-st" style="color:#ff8a9a;min-height:1.2em"></div>
+  <div class="pr-row"><button class="pr-btn" data-acc="${reg?'reg':'in'}">${reg?'Создать':'Войти'}</button><button class="pr-link" data-acc="${reg?'f-in':'f-reg'}">${reg?'У меня уже есть аккаунт':'Создать новый аккаунт'}</button></div>
+  <p class="pr-hint" style="font-size:12px">Пароль хранится на сервере только в зашифрованном виде. Запомни его: восстановить пароль нельзя.</p>`)}
+function accCard(){if(!accAvail())return '';if(!accOn())return `<div class="acc-card"><b>☁ Аккаунт</b><div class="pr-hint">Сейчас прогресс живёт только на этом устройстве. Войди — и он будет одинаковым на телефоне и планшете, вместе со связью «Мы».</div><div class="pr-row"><button class="pr-btn" data-acc="f-reg">Создать аккаунт</button><button class="pr-link" data-acc="f-in">Войти</button></div>${GACC.err?`<div class="pr-hint pr-err">${prEsc(GACC.err)}</div>`:''}</div>`;
+  const t=GACC.last?new Date(GACC.last).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'}):'';
+  return `<div class="acc-card"><b>☁ Аккаунт: ${prEsc(GACC.login)}</b><div class="pr-hint">${GACC.err?prEsc(GACC.err):GACC.dirty?'Сохраняю изменения…':'Всё сохранено'+(t?' · '+t:'')}</div><div class="pr-row"><button class="pr-link" data-acc="sync">Синхронизировать</button><button class="pr-link" data-acc="out">Выйти</button></div></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-acc]');if(!b)return;const a=b.dataset.acc;
+  if(a==='f-reg')accForm(true);else if(a==='f-in')accForm(false);else if(a==='reg')accEnter(true);else if(a==='in')accEnter(false);
+  else if(a==='sync'){accPull(true).then(()=>accPush(GACC.dirty))}
+  else if(a==='out'){if(!confirm('Выйти из аккаунта на этом устройстве? Прогресс останется здесь и в аккаунте.'))return;accRpc('acc_logout',{p_token:GACC.tok}).catch(()=>{});accLocalOut('')}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='acc-p'||e.target.id==='acc-p2')){const b=document.querySelector('[data-acc="reg"],[data-acc="in"]');b&&b.click()}});
+document.addEventListener('visibilitychange',()=>{if(!GACC.tok)return;if(document.hidden){clearTimeout(GACC.t);accPush()}else accPull(true)});
+function accStart(app,inc){GACC.app=app;GACC.inc=inc;if(!accAvail()){GACC.tok='';return}if(!GACC.tok)GACC.pulled=true;if(GACC.tok){setTimeout(()=>accPull(true),600);setInterval(()=>{accPull(false)},60000)}}
+/* ---------- кружки непрочитанных ---------- */
+const NB={rows:[],map:{}};
+async function nbSync(){if(!PAIR.cfg)return;try{const rows=await sb('push_jobs?select=id,kind,title&who=eq.'+PAIR.me+'&at=lte.'+encodeURIComponent(new Date().toISOString())+'&order=at.desc&limit=60');NB.rows=Array.isArray(rows)?rows.filter(r=>r.kind!=='test'):[];nbPaint()}catch(e){}}
+function nbUnread(){const seen=new Set(NB.seen()||[]);return NB.rows.filter(r=>!seen.has(r.id))}
+function nbCount(tab){return nbUnread().filter(r=>NB.map[r.kind]===tab).length}
+function nbMark(tab){const un=nbUnread().filter(r=>NB.map[r.kind]===tab);if(!un.length)return;const s=NB.seen()||[];NB.setSeen([...un.map(r=>r.id),...s].slice(0,200));nbPaint()}
+function nbPaint(){try{NB.paint()}catch(e){}const n=nbUnread().filter(r=>NB.map[r.kind]).length;try{if('setAppBadge' in navigator)(n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{});if(window.caches)caches.open('nb').then(c=>c.put('/nb-count',new Response(String(n)))).catch(()=>{})}catch(e){}}
+
+NB.map={act:'us',ok:'us',msg:'us',flw:'home'};NB.seen=()=>D.ntSeen;NB.setSeen=a=>{D.ntSeen=a;save()};
+NB.paint=()=>{document.querySelectorAll('#vtabs button[data-view]').forEach(b=>{const n=nbCount(b.dataset.view);let i=b.querySelector('.nb');if(!n){i&&i.remove();return}if(!i){i=document.createElement('b');i.className='nb';i.style.top='-6px';i.style.left='auto';i.style.right='8px';b.appendChild(i)}i.textContent=n>9?'9+':n})};
+GACC.onUpdate=()=>{try{const x=document.getElementById('acc-box');if(x&&!(document.activeElement&&x.contains(document.activeElement)))x.innerHTML=accCard()}catch(e){}};
+accStart('denis',/^(deep-denis-v1|pair-)/);
 PAIR.me='denis';PAIR.jobs=()=>{const f=D.flowersNext||'2026-12-27',[y,m,d]=f.split('-').map(Number),L=[];[0,7].forEach(k=>{const x=new Date(y,m-1,d+k,11,0,0);L.push({id:'flw:'+f+':'+k,at:+x,title:k?'💐 Цветы ещё ждут':'💐 Пора порадовать Алису',body:k?'Неделю назад было время цветов — маленький букет всё ещё работает.':'Цветы, записка или маленький сюрприз — и отметь в игре.',kind:'flw'})});return L};PAIR.pn='Алиса';PAIR.extra=()=>`<div class="pr-hint">🌷 Следующие цветы для Алисы — ${(D.flowersNext||'').split('-').reverse().slice(0,2).join('.')}</div>`;PAIR.onCredit=a=>{if(a.act==='flowers'&&a.who==='denis'){const d=new Date();d.setDate(d.getDate()+14);D.flowersNext=dk(d)}const p=(PACT[a.act]||[])[2]||10;award(p);D.rel=Math.min(100,D.rel+.8);save();renderHud();if((D.floor||0)===0)renderPanel();$('house').innerHTML=houseSVG()};PAIR.toast=(a,b)=>toast(a,b);
 PAIR.status=()=>{const t=today(),tk=D.tasks[t]||[],L=D.log[t]||{};return{name:D.name,lvl:lvlInfo().l+1,today:[tk.filter(x=>x.done).length,tk.length],mood:['','Пусто','Так себе','Нормально','Хорошо','Огонь'][L.mood||0]||'',note:L.note||''}};
 PAIR.onUpdate=()=>{if(D.onb){renderTabs();renderUs()}if(D.onb&&$('house')&&!$('house').classList.contains('moving'))$('house').innerHTML=houseSVG();if(!D.onb||(D.floor||0)!==0)return;const el=$('pairbox');if(el&&!(document.activeElement&&el.contains(document.activeElement)&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)))el.innerHTML=pairCard()};
@@ -624,7 +688,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-flo
   else if(k.md){document.querySelectorAll('[data-md]').forEach(x=>x.classList.toggle('on',x===b));$('mbox').dataset.md=k.md}
   else if(k.tsave){const L=D.log[t]=D.log[t]||{},first=!L.totem;L.mood=+($('mbox').dataset.md||L.mood||3);L.note=$('tnote').value.trim();L.totem=1;if(first)award(15);$('modal').classList.remove('on');SFX.ding();done()}
   else if(k.set){modal(`<h2 class="serif">Настройки</h2><div class="row"><span class="t">Музыка</span><button class="btn ghost sm" data-mus="1">${D.music?'Выключить':'Включить'}</button></div>
-    <div class="row"><span class="t">Связь с Алисой<small>общие планы, сердечки, успехи друг друга</small></span><button class="btn ghost sm" data-pr="setup">Связь</button></div>
+    <div id="acc-box">${accCard()}</div><div class="row"><span class="t">Связь с Алисой<small>общие планы, сердечки, успехи друг друга</small></span><button class="btn ghost sm" data-pr="setup">Связь</button></div>
     <div class="row"><span class="t">Пройти анкету заново<small>задачи и прогресс сохранятся</small></span><button class="btn ghost sm" data-reonb="1">Анкета</button></div>
     <div class="row"><span class="t">Резервный код<small>прогресс живёт в этом браузере — сохрани код на всякий случай или перенеси на другое устройство</small></span></div><div class="add"><button class="btn ghost sm" data-exp="1">Скопировать код</button><button class="btn ghost sm" data-imp="1">Вставить код</button></div><textarea id="bk" style="margin-top:8px;display:none"></textarea>
     <div class="add" style="justify-content:flex-end"><button class="btn" data-close="1">Закрыть</button></div>`)}
